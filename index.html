@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رفيقي في رمضان - ختمة وتحدي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #fbbf24;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(to bottom, #1e293b, #0f172a);
+            border-bottom: 2px solid var(--primary);
+        }
+        h1 { color: var(--primary); margin: 0; font-family: 'Amiri', serif; font-size: 2.5em;}
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            background-color: var(--card-bg);
+            flex-wrap: wrap;
+        }
+        button.tab-btn {
+            background-color: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        button.tab-btn.active, button.tab-btn:hover {
+            background-color: var(--primary);
+            color: var(--bg-color);
+        }
+        main { padding: 20px; max-width: 800px; margin: auto; }
+        .section { display: none; animation: fadeIn 0.5s; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* Cards */
+        .card { background: var(--card-bg); padding: 20px; border-radius: 15px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .title { color: var(--primary); border-bottom: 1px solid var(--text-muted); padding-bottom: 10px; margin-top: 0;}
+        
+        /* Prayer Times */
+        .prayer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1flow)); gap: 10px; text-align: center; margin-top: 15px;}
+        .prayer-item { background: #334155; padding: 10px; border-radius: 10px; }
+        .prayer-name { font-weight: bold; color: var(--primary); }
+        .prayer-time { font-size: 1.2em; }
+
+        /* Quran */
+        select { width: 100%; padding: 10px; border-radius: 8px; background: #334155; color: white; border: 1px solid var(--primary); font-family: inherit; margin-bottom: 15px;}
+        .ayah { font-family: 'Amiri', serif; font-size: 1.5em; line-height: 2; text-align: justify; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px dashed #334155;}
+        .ayah-number { display: inline-block; width: 30px; height: 30px; line-height: 30px; text-align: center; background: var(--primary); color: var(--bg-color); border-radius: 50%; font-size: 0.6em; margin: 0 10px; }
+        .save-btn { background: var(--primary); color: var(--bg-color); border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; width: 100%; font-weight: bold; margin-bottom: 20px;}
+
+        /* Tracker */
+        .tracker-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; }
+        .day-card { background: #334155; padding: 15px; border-radius: 10px; border-top: 3px solid var(--primary); }
+        .day-card h4 { margin: 0 0 10px 0; text-align: center; color: var(--primary);}
+        .task { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; font-size: 0.9em;}
+        input[type="checkbox"] { accent-color: var(--primary); transform: scale(1.2); }
+
+        /* Adhkar */
+        .dhikr-item { background: #334155; padding: 15px; border-radius: 10px; margin-bottom: 10px;}
+        .dhikr-text { font-family: 'Amiri', serif; font-size: 1.3em; line-height: 1.8; color: var(--primary);}
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌙 رفيقي في رمضان</h1>
+        <p>ختمة، صلاة، وذكر - ولاية تيبازة، الشعيبة</p>
+    </header>
+
+    <nav>
+        <button class="tab-btn active" onclick="showSection('quran-sec')">📖 القرآن الكريم</button>
+        <button class="tab-btn" onclick="showSection('tracker-sec')">✅ تحدي 30 يوم</button>
+        <button class="tab-btn" onclick="showSection('prayer-sec')">🕌 مواقيت الصلاة</button>
+        <button class="tab-btn" onclick="showSection('adhkar-sec')">📿 الأذكار</button>
+    </nav>
+
+    <main>
+        <!-- قسم القرآن -->
+        <section id="quran-sec" class="section active card">
+            <h2 class="title">القرآن الكريم - قراءة وختمة</h2>
+            <div id="saved-mark" style="color:#10b981; margin-bottom:10px; font-weight:bold;"></div>
+            <select id="surah-select" onchange="loadSurah(this.value)">
+                <option value="">جاري تحميل قائمة السور...</option>
+            </select>
+            <button class="save-btn" onclick="saveProgress()">📌 احفظ موقع قراءتي الحالي</button>
+            <div id="quran-content" style="margin-top: 20px;">
+                <p style="text-align:center; color: var(--text-muted);">اختر سورة للبدء بالقراءة...</p>
+            </div>
+        </section>
+
+        <!-- قسم التحدي -->
+        <section id="tracker-sec" class="section card">
+            <h2 class="title">تحدي رمضان 30 يوم</h2>
+            <p>تابع صلواتك الخمس، التراويح، ووردك القرآني يومياً.</p>
+            <div class="tracker-grid" id="tracker-container">
+                <!-- سيتم توليده بالجافاسكريبت -->
+            </div>
+        </section>
+
+        <!-- قسم مواقيت الصلاة -->
+        <section id="prayer-sec" class="section card">
+            <h2 class="title">مواقيت الصلاة - الشعيبة، تيبازة</h2>
+            <p id="hijri-date" style="text-align: center; color: var(--primary); font-weight:bold;"></p>
+            <div class="prayer-grid" id="prayer-container">
+                <p>جاري تحميل المواقيت...</p>
+            </div>
+        </section>
+
+        <!-- قسم الأذكار -->
+        <section id="adhkar-sec" class="section card">
+            <h2 class="title">أدعية وأذكار</h2>
+            <div class="dhikr-item">
+                <div class="dhikr-text">"اللهم إنك عفو تحب العفو فاعف عني"</div>
+                <p style="font-size: 0.8em; color: var(--text-muted);">من أهم أدعية رمضان وليلة القدر.</p>
+            </div>
+            <div class="dhikr-item">
+                <div class="dhikr-text">"ذهب الظمأ وابتلت العروق، وثبت الأجر إن شاء الله"</div>
+                <p style="font-size: 0.8em; color: var(--text-muted);">دعاء الإفطار.</p>
+            </div>
+            <div class="dhikr-item">
+                <div class="dhikr-text">"رضيت بالله رباً، وبالإسلام ديناً، وبمحمد صلى الله عليه وسلم نبياً"</div>
+                <p style="font-size: 0.8em; color: var(--text-muted);">من أذكار الصباح والمساء.</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // تبديل الأقسام
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // --- نظام القرآن الكريم ---
+        let currentSurahName = "";
+        async function fetchSurahs() {
+            try {
+                const res = await fetch('https://api.alquran.cloud/v1/surah');
+                const data = await res.json();
+                const select = document.getElementById('surah-select');
+                select.innerHTML = '<option value="">-- اختر السورة --</option>';
+                data.data.forEach(surah => {
+                    select.innerHTML += `<option value="${surah.number}">${surah.number}. سورة ${surah.name}</option>`;
+                });
+                
+                // استرجاع المحفوظ
+                let saved = localStorage.getItem('ramadan_quran_progress');
+                if(saved) {
+                    let p = JSON.parse(saved);
+                    document.getElementById('saved-mark').innerText = `🔖 آخر توقف: سورة ${p.surahName}`;
+                }
+            } catch (e) {
+                document.getElementById('surah-select').innerHTML = '<option>خطأ في تحميل السور</option>';
+            }
+        }
+
+        async function loadSurah(number) {
+            if(!number) return;
+            const contentDiv = document.getElementById('quran-content');
+            contentDiv.innerHTML = '<p style="text-align:center;">جاري تحميل الآيات...</p>';
+            try {
+                const res = await fetch(`https://api.alquran.cloud/v1/surah/${number}/quran-uthmani`);
+                const data = await res.json();
+                currentSurahName = data.data.name;
+                let html = '';
+                if(number != 1 && number != 9) {
+                    html += '<div style="text-align:center; font-family:\'Amiri\'; font-size:1.8em; color:var(--primary); margin-bottom:20px;">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>';
+                }
+                data.data.ayahs.forEach(ayah => {
+                    let text = ayah.text.replace('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', ''); // إزالة البسملة المكررة من الآية الأولى
+                    html += `<span class="ayah">${text} <span class="ayah-number">${ayah.numberInSurah}</span></span>`;
+                });
+                contentDiv.innerHTML = html;
+            } catch (e) {
+                contentDiv.innerHTML = '<p>حدث خطأ في جلب السورة. تأكد من اتصالك بالإنترنت.</p>';
+            }
+        }
+
+        function saveProgress() {
+            const select = document.getElementById('surah-select');
+            if(!select.value) { alert("الرجاء اختيار سورة أولاً"); return; }
+            const data = { surahNumber: select.value, surahName: currentSurahName };
+            localStorage.setItem('ramadan_quran_progress', JSON.stringify(data));
+            document.getElementById('saved-mark').innerText = `🔖 تم الحفظ: سورة ${currentSurahName}`;
+            alert("تم حفظ موقعك بنجاح!");
+        }
+
+        // --- نظام مواقيت الصلاة (الشعيبة - تيبازة) ---
+        async function fetchPrayers() {
+            try {
+                // استخدام API لجلب مواقيت ولاية تيبازة
+                const res = await fetch('https://api.aladhan.com/v1/timingsByCity?city=Tipaza&country=Algeria&method=3');
+                const data = await res.json();
+                const timings = data.data.timings;
+                const hijri = data.data.date.hijri;
+                
+                document.getElementById('hijri-date').innerText = `اليوم: ${hijri.day} ${hijri.month.ar} ${hijri.year} هـ`;
+
+                const prayersToDisplay = [
+                    { name: 'الفجر', id: 'Fajr' }, { name: 'الشروق', id: 'Sunrise' },
+                    { name: 'الظهر', id: 'Dhuhr' }, { name: 'العصر', id: 'Asr' },
+                    { name: 'المغرب', id: 'Maghrib' }, { name: 'العشاء', id: 'Isha' }
+                ];
+
+                let html = '';
+                prayersToDisplay.forEach(p => {
+                    html += `<div class="prayer-item">
+                                <div class="prayer-name">${p.name}</div>
+                                <div class="prayer-time">${timings[p.id]}</div>
+                             </div>`;
+                });
+                document.getElementById('prayer-container').innerHTML = html;
+            } catch (e) {
+                document.getElementById('prayer-container').innerHTML = '<p>تعذر جلب المواقيت. تحقق من الإنترنت.</p>';
+            }
+        }
+
+        // --- نظام التحدي 30 يوم ---
+        function generateTracker() {
+            const container = document.getElementById('tracker-container');
+            const tasks = ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء', 'التراويح', 'الورد القرآني'];
+            let html = '';
+            
+            for(let i=1; i<=30; i++) {
+                html += `<div class="day-card">
+                            <h4>اليوم ${i}</h4>`;
+                tasks.forEach((task, index) => {
+                    const taskId = `day${i}_task${index}`;
+                    const isChecked = localStorage.getItem(taskId) === 'true' ? 'checked' : '';
+                    html += `<div class="task">
+                                <label for="${taskId}">${task}</label>
+                                <input type="checkbox" id="${taskId}" ${isChecked} onchange="saveTask('${taskId}', this.checked)">
+                             </div>`;
+                });
+                html += `</div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function saveTask(id, state) {
+            localStorage.setItem(id, state);
+        }
+
+        // تشغيل الوظائف عند فتح الموقع
+        window.onload = function() {
+            fetchSurahs();
+            fetchPrayers();
+            generateTracker();
+        };
+    </script>
+</body>
+</html>
